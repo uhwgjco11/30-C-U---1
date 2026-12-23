@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm Tiếng Anh - Can machines feel like humans?</title>
+<style>
+  :root {
+    --bg: #fdf2f8;
+    --card: #ffffff;
+    --primary: #db2777;
+    --primary-dark: #be185d;
+    --text: #3f1d2e;
+    --muted: #9d5c78;
+    --border: #fbcfe8;
+    --ok-bg: #dcfce7;
+    --ok-bd: #16a34a;
+    --ok-text: #166534;
+    --bad-bg: #ffe4e6;
+    --bad-bd: #e11d48;
+    --bad-text: #9f1239;
+    --context-bg: #fce7f3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px 16px 60px;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(219, 39, 119, 0.08);
+    text-align: center;
+  }
+  header h1 {
+    margin: 0 0 8px;
+    color: var(--primary-dark);
+    font-size: 1.6rem;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    position: sticky;
+    top: 10px;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(219, 39, 119, 0.1);
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--primary-dark);
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { background: var(--context-bg); }
+  .filter-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .progress-info {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+  }
+  .section-head {
+    color: #9d174d;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 26px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--border);
+  }
+  .context-box {
+    background: var(--context-bg);
+    border-left: 5px solid var(--primary);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 14px 0 18px;
+    white-space: pre-line;
+    font-size: 0.98rem;
+    color: #3f1d2e;
+  }
+  .context-box strong { color: #9d174d; }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(219, 39, 119, 0.05);
+  }
+  .q-card.correct {
+    border-color: var(--ok-bd);
+    background: #f0fdf4;
+  }
+  .q-card.wrong {
+    border-color: var(--bad-bd);
+    background: #fff1f2;
+  }
+  .q-title {
+    font-weight: 700;
+    margin-bottom: 12px;
+    white-space: pre-line;
+  }
+  .opts {
+    display: grid;
+    gap: 8px;
+  }
+  label.opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #f5d0fe;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+    background: #fff;
+  }
+  label.opt:hover { background: var(--bg); }
+  label.opt input[type="radio"] {
+    margin-top: 4px;
+    accent-color: var(--primary);
+  }
+  label.opt.is-correct {
+    background: var(--ok-bg);
+    border-color: var(--ok-bd);
+    color: var(--ok-text);
+    font-weight: 600;
+  }
+  label.opt.is-wrong {
+    background: var(--bad-bg);
+    border-color: var(--bad-bd);
+    color: var(--bad-text);
+  }
+  .explanation {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #fdf2f8;
+    border-left: 4px solid var(--primary);
+    font-size: 0.92rem;
+    color: #4a1d31;
+  }
+  .q-card.graded .explanation { display: block; }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin: 28px 0 18px;
+  }
+  button.action-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  button.action-btn:active { transform: scale(0.98); }
+  #submitBtn {
+    background: var(--primary-dark);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(190, 24, 93, 0.3);
+  }
+  #resetBtn {
+    background: #fce7f3;
+    color: #9d174d;
+    border: 1px solid var(--border);
+  }
+  #clearHistoryBtn {
+    background: #fff;
+    color: #9d174d;
+    border: 1px solid var(--border);
+  }
+  #resultBox {
+    display: none;
+    background: var(--card);
+    border: 2px solid var(--primary);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin: 18px 0;
+    text-align: center;
+  }
+  #resultBox h2 {
+    margin: 0 0 6px;
+    color: var(--primary-dark);
+  }
+  .history-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-top: 24px;
+  }
+  .history-box h3 {
+    margin: 0 0 10px;
+    color: #9d174d;
+    font-size: 1.05rem;
+  }
+  .history-item {
+    font-size: 0.9rem;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+    color: var(--muted);
+  }
+  .history-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Trắc nghiệm Tiếng Anh (30 câu đầy đủ)</h1>
+    <p>Bao gồm trọn vẹn đoạn đọc hiểu gốc, 30 câu hỏi trắc nghiệm và giải thích chi tiết</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Tất cả (30)</button>
+      <button class="filter-btn" data-filter="unanswered">Chưa làm</button>
+      <button class="filter-btn" data-filter="wrong">Câu sai</button>
+      <button class="filter-btn" data-filter="correct">Câu đúng</button>
+    </div>
+    <div class="progress-info" id="progressText">Đã làm: 0 / 30</div>
+  </div>
+
+  <div id="resultBox">
+    <h2 id="scoreText"></h2>
+    <p id="scoreDetail"></p>
+  </div>
+
+  <div id="quizRoot"></div>
+
+  <div class="actions">
+    <button class="action-btn" id="submitBtn">Nộp bài &amp; Xem đáp án</button>
+    <button class="action-btn" id="resetBtn">Làm lại từ đầu</button>
+    <button class="action-btn" id="clearHistoryBtn">Xóa lịch sử</button>
+  </div>
+
+  <div class="history-box">
+    <h3>Lịch sử làm bài (lưu trên máy)</h3>
+    <div id="historyList">Chưa có lượt làm bài nào.</div>
+  </div>
+</div>
+
+<script>
+const passages = [
+  {
+    id: 'p1',
+    title: 'Đoạn đọc 1 (Câu 1 – 6): Can machines feel like humans?',
+    text: `Can machines feel like humans?
+Artificial Intelligence (AI) is changing the world, including how we understand (1)_____. In schools, teachers can use AI to create a better learning (2)_____ for students. AI tools can help secondary school students improve their skills by giving personal advice. However, students still need teachers to help them use these tools.
+AI cannot really feel emotions like people. (3)__, it can study human expressions and words to guess how someone feels. For example, AI can (4) _feedback on a student's writing or speaking, helping them learn faster. Students can also benefit (5) __ using AI to practice English, as it is available anytime. Machines cannot replace people, but they are a helpful partner (6) _ support.`
+  },
+  {
+    id: 'p2',
+    title: 'Đoạn đọc 2 (Câu 7 – 12): Work & Travel Europe',
+    text: `Work & Travel Europe is an educational exchange agency that (7) ________ seasonal employment programs for college students in (8) ________ United Kingdom and several neighboring countries since 2010. Many host resorts are situated in coastal towns, and a few are nestled in regions of (9) ________. Different types of hospitality roles are open to applicants. While some jobs involve working at front desks in luxury hotels, others are suited for outgoing students who prefer outdoor recreation centers. Staff accommodation is provided at most resorts, yet some seasonal workers prefer renting nearby apartments with their peers. Work & Travel Europe offers hundreds of paid summer placements to young adults seeking international work experience. Some roles require fluency in a second language or specialized customer service training. There are plenty of entry-level positions, however, that do not (10) ________ advanced skills or formal (11) ________. In these jobs, you assist with event setup, greet guests, and help maintain recreational facilities. Submitting your documents early is essential because (12) ________ you complete your visa interview, the smoother your transition to working abroad will be.`
+  },
+  {
+    id: 'p3',
+    title: 'Phần sắp xếp câu / đoạn văn (Câu 13 – 17)',
+    text: null
+  },
+  {
+    id: 'p4',
+    title: 'Phần câu hỏi lẻ (Câu 18 – 22)',
+    text: null
+  },
+  {
+    id: 'p5',
+    title: 'Đoạn đọc 3 (Câu 23 – 30): Food is life',
+    text: `Food is life. We eat it to grow, stay healthy, and have the energy to do everyday activities. The food we consume makes all of these things possible.
+
+But not all food is the same. Studies have shown, for example, that children who eat a nutritious breakfast do better in school than those with a poor diet. The well-fed child is able to pay attention longer, remember more, and participate more actively in class. Research has also shown that adults who have a healthy diet perform far better on the job, and they also miss fewer days of work than those who often eat unhealthy food. Our food choices clearly affect our health and behaviour, so we must do more than just eat; we must eat well. For many people today, though, making healthy food choices is not easy.
+
+We are surrounded by information telling us what's good for us and what isn't, but usually this information is more confusing than helpful. Studies done on eggs are a good example. For years, research showed a link between eating eggs and high cholesterol. To prevent dangerous diseases like cancer or heart disease, people were encouraged to limit or completely eliminate eggs from their diets, However, recent studies now say that they are actually good for you and that most people can and even should eat one a day. It's hard to know who to believe.
+
+Shopping for food can also be challenging. Many shoppers consider product labels as one of the important factors that help them decide what to get. Not surprisingly, people are more likely to buy items with the words "doctor recommended," "low-fat," or "all-natural" on them. However, many food labels are often misleading. For instance, because doctors sometimes recommend that people eat yogurt for their digestion, a yogurt maker might then use the label "doctor-recommended" so that you buy their product. In reality, though, their specific yogurt isn't preferred by doctors, but shoppers may think it is because of the food label.`
+  }
+];
+
+const questions = [
+  {
+    id: 1, group: 'p1',
+    q: 'Question 1.',
+    options: { A: 'landscapes', B: 'appliances', C: 'emotions', D: 'ingredients' },
+    answer: 'C',
+    explain: 'Dựa vào tiêu đề "Can machines feel like humans?" và ngữ cảnh đoạn văn nói về việc AI không thể thực sự cảm nhận cảm xúc như con người -> understand emotions (hiểu cảm xúc). Các đáp án khác: landscapes (phong cảnh), appliances (thiết bị gia dụng), ingredients (nguyên liệu).'
+  },
+  {
+    id: 2, group: 'p1',
+    q: 'Question 2.',
+    options: { A: 'environmental', B: 'environment', C: 'environmentalist', D: 'environments' },
+    answer: 'B',
+    explain: 'Sau tính từ/danh từ ghép better learning cần một danh từ số ít chỉ sự vật để tạo thành cụm learning environment (môi trường học tập), tương ứng với mạo từ a phía trước. Các đáp án khác: environmental (tính từ), environmentalist (nhà môi trường học), environments (số nhiều - không hợp với a).'
+  },
+  {
+    id: 3, group: 'p1',
+    q: 'Question 3:',
+    options: { A: 'Because', B: 'While', C: 'However', D: 'Moreover' },
+    answer: 'C',
+    explain: 'Câu trước nói "AI không thể thực sự cảm nhận cảm xúc như con người." Câu sau nói "nó có thể nghiên cứu biểu cảm và lời nói của con người để đoán cảm xúc." -> Hai ý trái ngược nhau, đứng đầu câu và theo sau là dấu phẩy nên dùng However (Tuy nhiên).'
+  },
+  {
+    id: 4, group: 'p1',
+    q: 'Question 4.',
+    options: { A: 'say', B: 'give', C: 'make', D: 'tell' },
+    answer: 'B',
+    explain: 'Cụm từ cố định (collocation): give feedback on something (đưa ra nhận xét/phản hồi về điều gì).'
+  },
+  {
+    id: 5, group: 'p1',
+    q: 'Question 5.',
+    options: { A: 'by', B: 'from', C: 'on', D: 'in' },
+    answer: 'B',
+    explain: 'Cụm từ cố định: benefit from (doing) something (hưởng lợi từ việc gì).'
+  },
+  {
+    id: 6, group: 'p1',
+    q: 'Question 6.',
+    options: { A: 'offering', B: 'which offering', C: 'who offer', D: 'offered' },
+    answer: 'A',
+    explain: 'Rút gọn mệnh đề quan hệ ở thể chủ động (who offers / that offers -> offering). Các đáp án khác sai ngữ pháp (which offering, who offer sai chủ ngữ số ít/chỉ vật, offered là bị động).'
+  },
+  {
+    id: 7, group: 'p2',
+    q: 'Question 7.',
+    options: { A: 'coordinates', B: 'coordinated', C: 'is coordinating', D: 'has coordinated' },
+    answer: 'D',
+    explain: 'Cuối câu có dấu hiệu thời gian since 2010 (kể từ năm 2010) -> dùng thì Hiện tại hoàn thành (has/have + V3/ed). Chủ ngữ agency là số ít nên chọn has coordinated.'
+  },
+  {
+    id: 8, group: 'p2',
+    q: 'Question 8.',
+    options: { A: 'a', B: 'an', C: 'the', D: 'no article' },
+    answer: 'C',
+    explain: 'Tên quốc gia có chứa Kingdom / States / Republic... luôn dùng mạo từ the -> the United Kingdom.'
+  },
+  {
+    id: 9, group: 'p2',
+    q: 'Question 9.',
+    options: {
+      A: 'breathtaking mountain scenery',
+      B: 'mountain breathtaking scenery',
+      C: 'breathtaking scenery mountain',
+      D: 'scenery breathtaking mountain'
+    },
+    answer: 'A',
+    explain: 'Trật tự cụm danh từ đúng: Tính từ + Danh từ phụ + Danh từ chính. breathtaking (tính từ: đẹp ngoạn mục) + mountain (danh từ phụ chỉ đặc điểm: núi) + scenery (danh từ chính: phong cảnh).'
+  },
+  {
+    id: 10, group: 'p2',
+    q: 'Question 10.',
+    options: { A: 'demand', B: 'take', C: 'make', D: 'give' },
+    answer: 'A',
+    explain: 'Ngữ cảnh nói về các vị trí mới vào nghề không đòi hỏi/yêu cầu kỹ năng nâng cao -> demand (đòi hỏi). Các từ take, make, give không hợp nghĩa.'
+  },
+  {
+    id: 11, group: 'p2',
+    q: 'Question 11.',
+    options: { A: 'qualifications', B: 'hobbies', C: 'routines', D: 'impressions' },
+    answer: 'A',
+    explain: 'Đi cùng advanced skills (kỹ năng nâng cao) và tính từ formal (chính quy) -> formal qualifications (bằng cấp/chứng chỉ chính quy). Các đáp án khác: hobbies (sở thích), routines (thói quen hằng ngày), impressions (ấn tượng).'
+  },
+  {
+    id: 12, group: 'p2',
+    q: 'Question 12.',
+    options: { A: 'faster', B: 'the fastest', C: 'faster and faster', D: 'the faster' },
+    answer: 'D',
+    explain: 'Cấu trúc so sánh kép (Double comparative): The + so sánh hơn + S + V, the + so sánh hơn + S + V (càng... càng...). Vế sau có the smoother, nên vế trước phải là the faster (bạn hoàn thành phỏng vấn visa càng nhanh thì quá trình chuyển sang làm việc nước ngoài càng suôn sẻ).'
+  },
+  {
+    id: 13, group: 'p3',
+    q: `Question 13:
+a. Dung: Do you enjoy learning something new every day, or do you find it tiring sometimes?
+b. Nam: I really enjoy it because it helps me grow and understand the world better.
+c. Dung: I feel the same way! Learning keeps my mind active and makes life more interesting.`,
+    options: { A: 'c – b – a', B: 'a – b – c', C: 'c – a – b', D: 'b – c – a' },
+    answer: 'B',
+    explain: 'a (Dung hỏi câu mở đầu) -> b (Nam trả lời câu hỏi) -> c (Dung đồng tình với Nam).'
+  },
+  {
+    id: 14, group: 'p3',
+    q: `Question 14:
+a. Obito: Do you ever read newspapers, or do you prefer getting news online?
+b. Obito: Newspapers do have a special feel, especially when you take your time with them.
+c. Tommy: I usually read the news online because it’s quicker, but I like newspapers on weekends.
+d. Tommy: I usually read the headlines and sometimes the entertainment section.
+e. Obito: That’s nice! What do you enjoy reading in the newspaper?`,
+    options: {
+      A: 'c – a – d – b – e',
+      B: 'a – e – c – b – d',
+      C: 'a – c – e – d – b',
+      D: 'c – a – e – b – d'
+    },
+    answer: 'C',
+    explain: 'a (Obito hỏi Tommy thích đọc báo giấy hay báo mạng) -> c (Tommy trả lời thích báo mạng nhưng cuối tuần thích báo giấy) -> e (Obito hỏi tiếp Tommy thích đọc mục gì trên báo giấy) -> d (Tommy trả lời đọc tiêu đề và mục giải trí) -> b (Obito bình luận kết lại).'
+  },
+  {
+    id: 15, group: 'p3',
+    q: `Question 15:
+Dear Mr. Robert,
+I hope this email finds you well.
+a. As I see, many animals around the world are in danger because of climate change, hunting, and the destruction of forests.
+b. However, I think that we can keep nature in balance and save these amazing animals for future generations by protecting wildlife.
+c. Simple actions like donating, joining conservation programs, or spreading awareness can make a big difference.
+d. Please let me know if you’d like to join any conservation activities or learn more about this cause.
+e. I am writing to share my thoughts about the importance of protecting wildlife.
+Thank you for your time and support!
+Emily.`,
+    options: {
+      A: 'e – b – c – d – a',
+      B: 'e – a – b – c – d',
+      C: 'a – e – c – b – d',
+      D: 'a – c – e – d – b'
+    },
+    answer: 'B',
+    explain: 'e (Nêu lý do viết thư: tầm quan trọng của việc bảo vệ động vật hoang dã) -> a (Thực trạng: nhiều loài đang gặp nguy hiểm) -> b (Đối lập lại thực trạng: Tuy nhiên, chúng ta có thể bảo vệ chúng) -> c (Các hành động cụ thể) -> d (Lời mời gọi tham gia kết thư).'
+  },
+  {
+    id: 16, group: 'p3',
+    q: `Question 16:
+a. Even after leaving office, he continues to inspire people with his work, his books, and his messages about hope and change.
+b. During his time as President, he worked hard to bring people together, solve economic problems, and promote peace in many parts of the world.
+c. He is well-known for his inspiring speeches, his efforts to improve healthcare through the Affordable Care Act, and his focus on creating jobs for the American people.
+d. Before becoming President, he worked as a lawyer, taught law at a university, and served as a senator, which helped him gain valuable experience in leadership and public service.
+e. Barack Obama is a famous politician who became the first African-American President of the United States in 2009.`,
+    options: {
+      A: 'd – a – c – b – e',
+      B: 'c – e – d – b – a',
+      C: 'a – b – e – d – c',
+      D: 'e – c – d – b – a'
+    },
+    answer: 'D',
+    explain: 'e (Giới thiệu chung về Barack Obama) -> c (Những điểm nổi bật khiến ông được biết đến) -> d (Trước khi làm Tổng thống) -> b (Trong nhiệm kỳ Tổng thống) -> a (Sau khi rời nhiệm sở).'
+  },
+  {
+    id: 17, group: 'p3',
+    q: `Question 17:
+a. While urbanization contributes to economic growth, as cities generate more than 80% of the global GDP, it also increases environmental problems, with urban areas accounting for over 70% of carbon dioxide emissions.
+b. Urbanization, which refers to the movement of people from rural areas to cities, has been growing rapidly, with data from the United Nations showing that over 55% of the world's population now lives in urban areas, a number expected to rise to 68% by 2050.
+c. When managed effectively, urbanization can lead to inclusive and thriving cities that benefit both the economy and the environment.
+d. This trend is driven by factors such as better job opportunities, improved healthcare, and access to education in cities, but it also creates challenges, such as the fact that 828 million people currently live in slums, according to UN-Habitat.
+e. To address these issues, governments must invest in sustainable urban planning, such as building green infrastructure, promoting public transportation, and ensuring access to affordable housing for all.`,
+    options: {
+      A: 'b – d – a – e – c',
+      B: 'e – b – d – a – c',
+      C: 'b – a – c – e – d',
+      D: 'e – c – a – b – d'
+    },
+    answer: 'A',
+    explain: 'b (Định nghĩa và số liệu về đô thị hóa) -> d (Nguyên nhân và thách thức của this trend) -> a (Tác động song song: tăng trưởng kinh tế nhưng tăng ô nhiễm) -> e (Giải pháp giải quyết these issues) -> c (Kết quả khi quản lý hiệu quả).'
+  },
+  {
+    id: 18, group: 'p4',
+    q: '18. _______ green spaces a metropolis preserves, the better the air quality and mental well-being of its residents will be.',
+    options: { A: 'The much', B: 'The more', C: 'More and more', D: 'The most' },
+    answer: 'B',
+    explain: 'Cấu trúc so sánh kép: The more + N + S + V, the + so sánh hơn + S + V. (Càng giữ được nhiều không gian xanh, chất lượng không khí và tinh thần cư dân càng tốt).'
+  },
+  {
+    id: 19, group: 'p4',
+    q: '19. High _______ rates among young people in rural areas are one of the primary push factors driving urban migration.',
+    options: { A: 'unemployment', B: 'affordability', C: 'convenience', D: 'sanitation' },
+    answer: 'A',
+    explain: 'Tỷ lệ thất nghiệp (unemployment rates) cao ở thanh niên nông thôn là một trong những yếu tố chính thúc đẩy di cư lên thành phố.'
+  },
+  {
+    id: 20, group: 'p4',
+    q: '20. As a sales representative, she receives a fixed monthly salary plus a generous ___ whenever she exceeds her quarterly targets.',
+    options: { A: 'fine', B: 'wage', C: 'pension', D: 'bonus' },
+    answer: 'D',
+    explain: 'Ngoài lương cứng hàng tháng (fixed monthly salary), nhân viên kinh doanh còn nhận được tiền thưởng (bonus) hậu hĩnh khi vượt chỉ tiêu quý. (fine: tiền phạt; wage: tiền công theo giờ/tuần; pension: lương hưu).'
+  },
+  {
+    id: 21, group: 'p4',
+    q: '21. You can either pursue a four-year university degree _______ enroll in a vocational course to enter the workforce sooner.',
+    options: { A: 'but', B: 'nor', C: 'or', D: 'yet' },
+    answer: 'C',
+    explain: 'Cấu trúc tương quan: either ... or ... (hoặc cái này ... hoặc cái kia ...).'
+  },
+  {
+    id: 22, group: 'p4',
+    q: "22. Mr. Tran, _______ has worked as a senior architect for over twenty years, will be our guest speaker at tomorrow's career orientation workshop.",
+    options: { A: 'whom', B: 'which', C: 'who', D: 'whose' },
+    answer: 'C',
+    explain: 'Đại từ quan hệ thay thế cho người (Mr. Tran) và đóng vai trò làm chủ ngữ cho động từ has worked -> dùng who.'
+  },
+  {
+    id: 23, group: 'p5',
+    q: 'Question 23: The word unhealthy in paragraph 2 is OPPOSITE in meaning to _________.',
+    options: { A: 'tasteful', B: 'convenient', C: 'expensive', D: 'nutritious' },
+    answer: 'D',
+    explain: 'unhealthy (không lành mạnh) trái nghĩa với nutritious (bổ dưỡng, giàu dinh dưỡng). (tasteful: có vị ngon/có gu; convenient: tiện lợi; expensive: đắt đỏ).'
+  },
+  {
+    id: 24, group: 'p5',
+    q: 'Question 24: According to the passage, all of the following are benefits of a healthy diet EXCEPT ______.',
+    options: {
+      A: 'reduced absenteeism rates',
+      B: 'improved academic performance',
+      C: 'guaranteed longer lifespan',
+      D: 'increased attention and memory'
+    },
+    answer: 'C',
+    explain: 'Đoạn 2 đề cập đến: giảm nghỉ làm (miss fewer days of work = A), học tốt hơn (do better in school = B), tập trung lâu hơn và nhớ nhiều hơn (pay attention longer, remember more = D). Bài viết không đề cập đến việc "đảm bảo tuổi thọ cao hơn" (C).'
+  },
+  {
+    id: 25, group: 'p5',
+    q: 'Question 25: Which of the following best paraphrases the underlined sentence in paragraph 3?',
+    options: {
+      A: 'To avoid the onset of critical illnesses such as cancer and heart disease, individuals were urged to either significantly reduce or entirely eliminate eggs from their dietary intake.',
+      B: 'In an effort to halt serious health conditions like cancer or heart disease, people are obliged to decrease or completely remove eggs from their meals.',
+      C: 'To stabilize the risk of developing severe diseases, including cancer and heart disease, individuals were advised to limit or fully cut out eggs from their diet.',
+      D: 'To prevent dangerous health issues such as cancer or heart disease, individuals were encouraged to either restrict or completely avoid the consumption of eggs.'
+    },
+    answer: 'D',
+    explain: 'Câu gốc trong đoạn 3: "To prevent dangerous diseases like cancer or heart disease, people were encouraged to limit or completely eliminate eggs from their diets". Đáp án D diễn đạt sát nghĩa và chính xác nhất (were encouraged = giữ nguyên; dangerous diseases = dangerous health issues; limit or completely eliminate = restrict or completely avoid).'
+  },
+  {
+    id: 26, group: 'p5',
+    q: 'Question 26: The word they in paragraph 3 refers to _______.',
+    options: { A: 'studies', B: 'eggs', C: 'diseases', D: 'diets' },
+    answer: 'B',
+    explain: 'Câu trước nói đến việc loại bỏ eggs (trứng), câu sau nói "recent studies now say that they are actually good for you and that most people can and even should eat one a day." -> they thay thế cho eggs.'
+  },
+  {
+    id: 27, group: 'p5',
+    q: 'Question 27: The word misleading in paragraph 4 could be best replaced by _________.',
+    options: { A: 'unsure', B: 'unclear', C: 'untrue', D: 'unknown' },
+    answer: 'C',
+    explain: 'misleading (gây hiểu lầm, sai lệch). Trong 4 lựa chọn, untrue (không đúng sự thật) là từ gần nghĩa nhất về ngữ cảnh lừa dối/sai sự thật của nhãn thực phẩm.'
+  },
+  {
+    id: 28, group: 'p5',
+    q: 'Question 28: Which of the following is TRUE according to the passage?',
+    options: {
+      A: 'People rely solely on product labels to decide what they buy.',
+      B: 'Items labelled "low-fat" are the most popular among buyers.',
+      C: 'In many cases, food labels are only used to attract customers.',
+      D: 'Many doctors do not actually recommend eating yogurt at all.'
+    },
+    answer: 'C',
+    explain: 'Dựa vào đoạn 4: "a yogurt maker might then use the label \'doctor-recommended\' so that you buy their product. In reality, though, their specific yogurt isn\'t preferred by doctors" -> nhãn mác chỉ dùng để thu hút khách hàng mua sản phẩm (C đúng). Các đáp án khác sai/quá cực đoan (solely, most popular, at all).'
+  },
+  {
+    id: 29, group: 'p5',
+    q: "29: In which paragraph does the writer mention the effects of a healthy diet on children's school performance?",
+    options: { A: 'Paragraph 1', B: 'Paragraph 2', C: 'Paragraph 3', D: 'Paragraph 4' },
+    answer: 'B',
+    explain: 'Đoạn 2 nhắc đến "children who eat a nutritious breakfast do better in school than those with a poor diet."'
+  },
+  {
+    id: 30, group: 'p5',
+    q: '30: In which paragraph does the writer discuss the confusion surrounding food labeling and its impact on consumer choices?',
+    options: { A: 'Paragraph 1', B: 'Paragraph 2', C: 'Paragraph 3', D: 'Paragraph 4' },
+    answer: 'D',
+    explain: 'Đoạn 4 bàn về việc mua sắm và nhãn mác thực phẩm (product labels / food labeling) gây hiểu lầm và tác động đến quyết định mua hàng.'
+  }
+];
+
+const HISTORY_KEY = 'eng_quiz_can_machines_history_v1';
+let isGraded = false;
+let currentFilter = 'all';
+
+function renderQuiz() {
+  const root = document.getElementById('quizRoot');
+  root.innerHTML = '';
+  passages.forEach(p => {
+    const sectionWrap = document.createElement('div');
+    sectionWrap.className = 'quiz-section';
+    sectionWrap.dataset.group = p.id;
+
+    const head = document.createElement('div');
+    head.className = 'section-head';
+    head.textContent = p.title;
+    sectionWrap.appendChild(head);
+
+    if (p.text) {
+      const ctx = document.createElement('div');
+      ctx.className = 'context-box';
+      ctx.textContent = p.text;
+      sectionWrap.appendChild(ctx);
+    }
+
+    const groupQs = questions.filter(q => q.group === p.id);
+    groupQs.forEach(q => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.id = `card-${q.id}`;
+      card.dataset.qid = q.id;
+      card.dataset.group = p.id;
+
+      const title = document.createElement('div');
+      title.className = 'q-title';
+      title.textContent = q.q;
+      card.appendChild(title);
+
+      const optsDiv = document.createElement('div');
+      optsDiv.className = 'opts';
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        const label = document.createElement('label');
+        label.className = 'opt';
+        label.dataset.letter = letter;
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = `q${q.id}`;
+        input.value = letter;
+        input.addEventListener('change', updateProgress);
+
+        const span = document.createElement('span');
+        span.innerHTML = `<strong>${letter}.</strong> ${q.options[letter]}`;
+
+        label.appendChild(input);
+        label.appendChild(span);
+        optsDiv.appendChild(label);
+      });
+      card.appendChild(optsDiv);
+
+      const exp = document.createElement('div');
+      exp.className = 'explanation';
+      exp.innerHTML = `<strong>Đáp án: ${q.answer}. ${q.options[q.answer]}</strong><br>Giải thích: ${q.explain}`;
+      card.appendChild(exp);
+
+      sectionWrap.appendChild(card);
+    });
+
+    root.appendChild(sectionWrap);
+  });
+}
+
+function getSelected(qid) {
+  const checked = document.querySelector(`input[name="q${qid}"]:checked`);
+  return checked ? checked.value : null;
+}
+
+function updateProgress() {
+  let done = 0;
+  questions.forEach(q => { if (getSelected(q.id)) done++; });
+  document.getElementById('progressText').textContent = `Đã làm: ${done} / ${questions.length}`;
+  if (currentFilter !== 'all') applyFilter(currentFilter);
+}
+
+function applyFilter(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === filter);
+  });
+  questions.forEach(q => {
+    const card = document.getElementById(`card-${q.id}`);
+    const sel = getSelected(q.id);
+    let show = true;
+    if (filter === 'unanswered') show = !sel;
+    else if (filter === 'correct') show = isGraded && sel === q.answer;
+    else if (filter === 'wrong') show = isGraded && sel !== q.answer;
+    card.style.display = show ? 'block' : 'none';
+  });
+}
+
+function gradeQuiz() {
+  isGraded = true;
+  let correctCount = 0;
+  let answeredCount = 0;
+  questions.forEach(q => {
+    const card = document.getElementById(`card-${q.id}`);
+    const sel = getSelected(q.id);
+    if (sel) answeredCount++;
+    card.classList.add('graded');
+    card.classList.remove('correct', 'wrong');
+    card.querySelectorAll('label.opt').forEach(lb => {
+      lb.classList.remove('is-correct', 'is-wrong');
+      if (lb.dataset.letter === q.answer) lb.classList.add('is-correct');
+      else if (lb.dataset.letter === sel && sel !== q.answer) lb.classList.add('is-wrong');
+    });
+    if (sel === q.answer) {
+      correctCount++;
+      card.classList.add('correct');
+    } else {
+      card.classList.add('wrong');
+    }
+  });
+
+  const score10 = ((correctCount / questions.length) * 10).toFixed(2);
+  document.getElementById('resultBox').style.display = 'block';
+  document.getElementById('scoreText').textContent = `Điểm: ${score10} / 10 (${correctCount} / ${questions.length} câu đúng)`;
+  document.getElementById('scoreDetail').textContent = `Bạn đã trả lời ${answeredCount}/${questions.length} câu. Kéo xuống xem giải thích chi tiết từng câu.`;
+  saveHistory(correctCount, questions.length, score10);
+  renderHistory();
+  applyFilter(currentFilter);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetQuiz() {
+  isGraded = false;
+  document.getElementById('resultBox').style.display = 'none';
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+  document.querySelectorAll('.q-card').forEach(c => c.classList.remove('graded', 'correct', 'wrong'));
+  document.querySelectorAll('label.opt').forEach(l => l.classList.remove('is-correct', 'is-wrong'));
+  updateProgress();
+  applyFilter('all');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function saveHistory(correct, total, score10) {
+  const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+  list.unshift({
+    time: new Date().toLocaleString('vi-VN'),
+    correct, total, score10
+  });
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 10)));
+}
+
+function renderHistory() {
+  const box = document.getElementById('historyList');
+  const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+  if (!list.length) {
+    box.textContent = 'Chưa có lượt làm bài nào.';
+    return;
+  }
+  box.innerHTML = list.map((item, idx) =>
+    `<div class="history-item">#${idx + 1} — <strong>${item.score10}/10</strong> (${item.correct}/${item.total} câu đúng) · ${item.time}</div>`
+  ).join('');
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+});
+document.getElementById('submitBtn').addEventListener('click', gradeQuiz);
+document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+  localStorage.removeItem(HISTORY_KEY);
+  renderHistory();
+});
+
+renderQuiz();
+renderHistory();
+</script>
+</body>
+</html>
